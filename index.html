@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en" data-palette="daylight-indigo">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PulseBoard - Income &amp; Life Expectancy, Statistically</title>
   <meta name="description" content="A reproducible statistics dashboard: does national income predict life expectancy? Real OLS regression, p-values, and 95% confidence intervals on the public Gapminder dataset.">
-  <meta name="theme-color" content="#f2f4f9">
+  <meta name="theme-color" content="#7FD9F2">
   <meta name="color-scheme" content="light">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f2f4f9'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%233f4cc8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3Cpath d='M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%237FD9F2'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3Cpath d='M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="kit.css">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -53,53 +54,117 @@
 
   <main id="main" tabindex="-1">
     <section class="hero wrap" id="top" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true">
-        <video class="hero-bg-left" src="media/hero-left.mp4" poster="media/hero-left.jpg" muted loop playsinline preload="auto"></video>
-        <video class="hero-bg-right" src="media/hero-right.mp4" poster="media/hero-right.jpg" muted loop playsinline preload="auto"></video>
-      </div>
-      <p class="eyebrow">Statistical dashboard · real data · real inference</p>
+      <div class="hero-text">
       <h1 id="hero-title" class="display">
-        <span class="line"><span>Does national income</span></span>
-        <span class="line"><span>predict how long people live?</span></span>
+        <span class="line"><span>Do richer</span></span>
+        <span class="line"><span>countries</span></span>
+        <span class="line"><span>live longer?</span></span>
       </h1>
-      <p class="lead hero-sub">An OLS regression of life expectancy on log<sub>10</sub>(GDP per capita) across <strong id="hero-n">...</strong> country-year observations from the public <strong>Gapminder</strong> dataset (1952-2007).</p>
-      <div class="stats hero-stats" id="hero-stats" aria-live="polite">
-        <div class="stat card stat-card">
-          <span class="stat-label">Slope, years of life per 10x income</span>
-          <b class="stat-value" id="stat-slope">...</b>
-          <span class="stat-sub" id="stat-slope-ci">95% CI ...</span>
-        </div>
-        <div class="stat card stat-card">
-          <span class="stat-label">p-value</span>
-          <b class="stat-value" id="stat-p">...</b>
-          <span class="stat-sub">Two-sided t-test, H0: slope = 0</span>
-        </div>
-        <div class="stat card stat-card">
-          <span class="stat-label">R2</span>
-          <b class="stat-value" id="stat-r2">...</b>
-          <span class="stat-sub">Variance explained</span>
-        </div>
-        <div class="stat card stat-card">
-          <span class="stat-label">n</span>
-          <b class="stat-value" id="stat-n">...</b>
-          <span class="stat-sub">Observations in current selection</span>
-        </div>
-      </div>
-      <p class="hero-note">Every number above is computed live from <code>data/findings.json</code> and client-side OLS. Nothing on this page is hand-typed.</p>
+      <p class="lead hero-sub">PulseBoard asks if national income predicts how long people live. It draws the best-fit line (an OLS regression) through <strong id="hero-n">...</strong> country-year records from the public <strong>Gapminder</strong> dataset (1952-2007).</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#explore">Explore the data</a>
         <a class="btn btn-ghost" href="#methodology">See the method</a>
       </div>
+      </div>
+<svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
+<clipPath id="glass"><path d="M148 92V154C148 242 299 266 299 322C299 378 148 402 148 490V552H484V490C484 402 333 378 333 322C333 266 484 242 484 154V92Z"/></clipPath>
+<rect x="187" y="80" width="18" height="480" class="solid"/>
+<rect x="427" y="80" width="18" height="480" class="solid"/>
+<path d="M148 92V154C148 242 299 266 299 322C299 378 148 402 148 490V552H484V490C484 402 333 378 333 322C333 266 484 242 484 154V92Z" fill="var(--field)" stroke="none"/>
+<g clip-path="url(#glass)">
+<g transform="translate(378.1 178.3) rotate(20)"><path class="solid" d="M-30 0V7.2A30 15.2 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 15.2 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="15.2"/><ellipse class="thin" rx="21.0" ry="10.7"/><text transform="scale(1.25 0.56)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(202.5 174.7) rotate(-20)"><path class="solid" d="M-30 0V7.2A30 11.1 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 11.1 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="11.1"/><ellipse class="thin" rx="21.0" ry="7.7"/><text transform="scale(1.25 0.41)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(425.9 180.6) rotate(6)"><path class="solid" d="M-27 0V6.5A27 16.4 0 0 0 27 6.5V0Z"/><path d="M-27 6.5A27 16.4 0 0 0 27 6.5V0H-27Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="27" ry="16.4"/><ellipse class="thin" rx="18.9" ry="11.4"/><text transform="scale(1.25 0.67)" y="9.4" font-size="27">$</text></g>
+<g transform="translate(339.0 174.5) rotate(23)"><path class="solid" d="M-33 0V7.9A33 15.1 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 15.1 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="15.1"/><ellipse class="thin" rx="23.1" ry="10.6"/><text transform="scale(1.25 0.50)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(245.1 180.9) rotate(2)"><path class="solid" d="M-30 0V7.2A30 13.9 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 13.9 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="13.9"/><ellipse class="thin" rx="21.0" ry="9.7"/><text transform="scale(1.25 0.51)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(294.6 178.5) rotate(4)"><path class="solid" d="M-33 0V7.9A33 13.2 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 13.2 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="13.2"/><ellipse class="thin" rx="23.1" ry="9.2"/><text transform="scale(1.25 0.44)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(418.1 194.0) rotate(-3)"><path class="solid" d="M-30 0V7.2A30 16.0 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 16.0 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="16.0"/><ellipse class="thin" rx="21.0" ry="11.2"/><text transform="scale(1.25 0.59)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(364.9 193.7) rotate(-12)"><path class="solid" d="M-30 0V7.2A30 13.4 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 13.4 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="13.4"/><ellipse class="thin" rx="21.0" ry="9.4"/><text transform="scale(1.25 0.49)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(211.3 195.2) rotate(1)"><path class="solid" d="M-27 0V6.5A27 13.6 0 0 0 27 6.5V0Z"/><path d="M-27 6.5A27 13.6 0 0 0 27 6.5V0H-27Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="27" ry="13.6"/><ellipse class="thin" rx="18.9" ry="9.5"/><text transform="scale(1.25 0.56)" y="9.4" font-size="27">$</text></g>
+<g transform="translate(319.8 194.8) rotate(-20)"><path class="solid" d="M-30 0V7.2A30 15.4 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 15.4 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="15.4"/><ellipse class="thin" rx="21.0" ry="10.8"/><text transform="scale(1.25 0.57)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(265.4 190.3) rotate(-1)"><path class="solid" d="M-30 0V7.2A30 11.7 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 11.7 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="11.7"/><ellipse class="thin" rx="21.0" ry="8.2"/><text transform="scale(1.25 0.43)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(358.4 206.8) rotate(-2)"><path class="solid" d="M-30 0V7.2A30 15.2 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 15.2 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="15.2"/><ellipse class="thin" rx="21.0" ry="10.6"/><text transform="scale(1.25 0.56)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(275.4 211.6) rotate(-21)"><path class="solid" d="M-30 0V7.2A30 16.1 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 16.1 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="16.1"/><ellipse class="thin" rx="21.0" ry="11.3"/><text transform="scale(1.25 0.59)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(318.3 206.5) rotate(15)"><path class="solid" d="M-33 0V7.9A33 20.4 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 20.4 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="20.4"/><ellipse class="thin" rx="23.1" ry="14.3"/><text transform="scale(1.25 0.68)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(401.9 207.1) rotate(21)"><path class="solid" d="M-33 0V7.9A33 14.6 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 14.6 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="14.6"/><ellipse class="thin" rx="23.1" ry="10.2"/><text transform="scale(1.25 0.49)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(226.5 208.9) rotate(13)"><path class="solid" d="M-30 0V7.2A30 11.0 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 11.0 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="11.0"/><ellipse class="thin" rx="21.0" ry="7.7"/><text transform="scale(1.25 0.40)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(385.3 226.3) rotate(-2)"><path class="solid" d="M-30 0V7.2A30 11.2 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 11.2 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="11.2"/><ellipse class="thin" rx="21.0" ry="7.8"/><text transform="scale(1.25 0.41)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(246.2 226.1) rotate(-11)"><path class="solid" d="M-30 0V7.2A30 17.5 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 17.5 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="17.5"/><ellipse class="thin" rx="21.0" ry="12.2"/><text transform="scale(1.25 0.64)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(338.6 221.9) rotate(-17)"><path class="solid" d="M-30 0V7.2A30 18.3 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 18.3 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="18.3"/><ellipse class="thin" rx="21.0" ry="12.8"/><text transform="scale(1.25 0.67)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(289.3 220.9) rotate(16)"><path class="solid" d="M-27 0V6.5A27 9.5 0 0 0 27 6.5V0Z"/><path d="M-27 6.5A27 9.5 0 0 0 27 6.5V0H-27Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="27" ry="9.5"/><ellipse class="thin" rx="18.9" ry="6.7"/><text transform="scale(1.25 0.39)" y="9.4" font-size="27">$</text></g>
+<g transform="translate(362.5 235.2) rotate(3)"><path class="solid" d="M-33 0V7.9A33 14.8 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 14.8 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="14.8"/><ellipse class="thin" rx="23.1" ry="10.4"/><text transform="scale(1.25 0.49)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(320.5 239.5) rotate(7)"><path class="solid" d="M-33 0V7.9A33 20.0 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 20.0 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="20.0"/><ellipse class="thin" rx="23.1" ry="14.0"/><text transform="scale(1.25 0.67)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(269.7 237.7) rotate(-5)"><path class="solid" d="M-33 0V7.9A33 18.7 0 0 0 33 7.9V0Z"/><path d="M-33 7.9A33 18.7 0 0 0 33 7.9V0H-33Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="33" ry="18.7"/><ellipse class="thin" rx="23.1" ry="13.1"/><text transform="scale(1.25 0.62)" y="11.5" font-size="33">$</text></g>
+<g transform="translate(290.0 252.9) rotate(-21)"><path class="solid" d="M-30 0V7.2A30 11.0 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 11.0 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="11.0"/><ellipse class="thin" rx="21.0" ry="7.7"/><text transform="scale(1.25 0.40)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(338.0 250.3) rotate(-19)"><path class="solid" d="M-30 0V7.2A30 15.4 0 0 0 30 7.2V0Z"/><path d="M-30 7.2A30 15.4 0 0 0 30 7.2V0H-30Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="30" ry="15.4"/><ellipse class="thin" rx="21.0" ry="10.8"/><text transform="scale(1.25 0.56)" y="10.5" font-size="30">$</text></g>
+<g transform="translate(316.7 268.3) rotate(5)"><path class="solid" d="M-20 0V4.8A20 12.1 0 0 0 20 4.8V0Z"/><path d="M-20 4.8A20 12.1 0 0 0 20 4.8V0H-20Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="20" ry="12.1"/><ellipse class="thin" rx="14.0" ry="8.5"/><text transform="scale(1.25 0.67)" y="7.0" font-size="20">$</text></g>
+<g transform="translate(311.7 280.7) rotate(6)"><path class="solid" d="M-20 0V4.8A20 9.0 0 0 0 20 4.8V0Z"/><path d="M-20 4.8A20 9.0 0 0 0 20 4.8V0H-20Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="20" ry="9.0"/><ellipse class="thin" rx="14.0" ry="6.3"/><text transform="scale(1.25 0.50)" y="7.0" font-size="20">$</text></g>
+<g transform="translate(316.0 318.0) rotate(70)"><path class="solid" d="M-13 0V3.1A13 9.8 0 0 0 13 3.1V0Z"/><path d="M-13 3.1A13 9.8 0 0 0 13 3.1V0H-13Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="13" ry="9.8"/><ellipse class="thin" rx="9.1" ry="6.8"/><text transform="scale(1.25 0.83)" y="4.5" font-size="13">$</text></g>
+<g transform="translate(316.0 362.0) rotate(-20)"><path class="solid" d="M-17 0V4.1A17 8.5 0 0 0 17 4.1V0Z"/><path d="M-17 4.1A17 8.5 0 0 0 17 4.1V0H-17Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="17" ry="8.5"/><ellipse class="thin" rx="11.9" ry="5.9"/><text transform="scale(1.25 0.55)" y="5.9" font-size="17">$</text></g>
+<g transform="translate(316.0 402.0) rotate(35)"><path class="solid" d="M-18 0V4.3A18 13.5 0 0 0 18 4.3V0Z"/><path d="M-18 4.3A18 13.5 0 0 0 18 4.3V0H-18Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="18" ry="13.5"/><ellipse class="thin" rx="12.6" ry="9.4"/><text transform="scale(1.25 0.83)" y="6.3" font-size="18">$</text></g>
+<g transform="translate(316.0 440.0) rotate(-10)"><path class="solid" d="M-19 0V4.6A19 6.6 0 0 0 19 4.6V0Z"/><path d="M-19 4.6A19 6.6 0 0 0 19 4.6V0H-19Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="19" ry="6.6"/><ellipse class="thin" rx="13.3" ry="4.7"/><text transform="scale(1.25 0.39)" y="6.6" font-size="19">$</text></g>
+<g transform="translate(320.6 470.6) rotate(-11)"><path class="solid" d="M-34 0V8.2A34 14.5 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 14.5 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="14.5"/><ellipse class="thin" rx="23.8" ry="10.1"/><text transform="scale(1.25 0.47)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(285.9 486.9) rotate(-5)"><path class="solid" d="M-34 0V8.2A34 14.5 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 14.5 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="14.5"/><ellipse class="thin" rx="23.8" ry="10.2"/><text transform="scale(1.25 0.47)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(342.4 485.5) rotate(-1)"><path class="solid" d="M-34 0V8.2A34 15.8 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 15.8 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="15.8"/><ellipse class="thin" rx="23.8" ry="11.0"/><text transform="scale(1.25 0.51)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(251.9 498.1) rotate(13)"><path class="solid" d="M-34 0V8.2A34 13.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.2"/><ellipse class="thin" rx="23.8" ry="9.3"/><text transform="scale(1.25 0.43)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(314.6 499.1) rotate(7)"><path class="solid" d="M-34 0V8.2A34 16.6 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 16.6 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="16.6"/><ellipse class="thin" rx="23.8" ry="11.6"/><text transform="scale(1.25 0.54)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(380.0 498.9) rotate(10)"><path class="solid" d="M-34 0V8.2A34 12.7 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 12.7 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="12.7"/><ellipse class="thin" rx="23.8" ry="8.9"/><text transform="scale(1.25 0.41)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(216.2 516.4) rotate(-8)"><path class="solid" d="M-34 0V8.2A34 13.9 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.9 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.9"/><ellipse class="thin" rx="23.8" ry="9.8"/><text transform="scale(1.25 0.45)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(283.1 514.0) rotate(3)"><path class="solid" d="M-34 0V8.2A34 15.3 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 15.3 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="15.3"/><ellipse class="thin" rx="23.8" ry="10.7"/><text transform="scale(1.25 0.49)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(352.2 515.5) rotate(-7)"><path class="solid" d="M-34 0V8.2A34 13.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.2"/><ellipse class="thin" rx="23.8" ry="9.2"/><text transform="scale(1.25 0.43)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(415.0 515.8) rotate(-0)"><path class="solid" d="M-34 0V8.2A34 13.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.2"/><ellipse class="thin" rx="23.8" ry="9.2"/><text transform="scale(1.25 0.43)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(190.3 532.9) rotate(-1)"><path class="solid" d="M-34 0V8.2A34 16.0 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 16.0 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="16.0"/><ellipse class="thin" rx="23.8" ry="11.2"/><text transform="scale(1.25 0.52)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(248.9 530.6) rotate(9)"><path class="solid" d="M-34 0V8.2A34 13.9 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.9 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.9"/><ellipse class="thin" rx="23.8" ry="9.7"/><text transform="scale(1.25 0.45)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(318.2 529.1) rotate(-12)"><path class="solid" d="M-34 0V8.2A34 16.9 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 16.9 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="16.9"/><ellipse class="thin" rx="23.8" ry="11.8"/><text transform="scale(1.25 0.55)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(376.0 529.8) rotate(-0)"><path class="solid" d="M-34 0V8.2A34 13.8 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.8 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.8"/><ellipse class="thin" rx="23.8" ry="9.7"/><text transform="scale(1.25 0.45)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(448.9 530.7) rotate(11)"><path class="solid" d="M-34 0V8.2A34 12.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 12.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="12.2"/><ellipse class="thin" rx="23.8" ry="8.6"/><text transform="scale(1.25 0.40)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(164.4 546.9) rotate(-11)"><path class="solid" d="M-34 0V8.2A34 16.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 16.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="16.2"/><ellipse class="thin" rx="23.8" ry="11.3"/><text transform="scale(1.25 0.52)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(224.9 547.3) rotate(11)"><path class="solid" d="M-34 0V8.2A34 13.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 13.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="13.2"/><ellipse class="thin" rx="23.8" ry="9.2"/><text transform="scale(1.25 0.43)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(285.3 546.8) rotate(12)"><path class="solid" d="M-34 0V8.2A34 12.7 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 12.7 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="12.7"/><ellipse class="thin" rx="23.8" ry="8.9"/><text transform="scale(1.25 0.41)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(348.2 545.8) rotate(-12)"><path class="solid" d="M-34 0V8.2A34 15.8 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 15.8 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="15.8"/><ellipse class="thin" rx="23.8" ry="11.0"/><text transform="scale(1.25 0.51)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(402.6 549.0) rotate(3)"><path class="solid" d="M-34 0V8.2A34 12.4 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 12.4 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="12.4"/><ellipse class="thin" rx="23.8" ry="8.7"/><text transform="scale(1.25 0.40)" y="11.9" font-size="34">$</text></g>
+<g transform="translate(465.7 546.9) rotate(3)"><path class="solid" d="M-34 0V8.2A34 15.2 0 0 0 34 8.2V0Z"/><path d="M-34 8.2A34 15.2 0 0 0 34 8.2V0H-34Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="34" ry="15.2"/><ellipse class="thin" rx="23.8" ry="10.6"/><text transform="scale(1.25 0.49)" y="11.9" font-size="34">$</text></g>
+</g>
+<path class="thick" d="M148 92V154C148 242 299 266 299 322C299 378 148 402 148 490V552H484V490C484 402 333 378 333 322C333 266 484 242 484 154V92Z"/>
+<path d="M172 122V158Q174 196 196 226M172 500Q174 460 198 430" stroke="var(--page)" stroke-width="8"/>
+<rect class="solid" x="84" y="58" width="464" height="34"/>
+<rect class="solid" x="84" y="552" width="464" height="34"/>
+<rect class="solid" x="110" y="34" width="412" height="26"/><rect class="solid" x="66" y="586" width="500" height="54"/>
+<path d="M84 75H548M84 569H548" stroke="var(--field)" stroke-width="4"/>
+<rect class="solid" x="93" y="92" width="26" height="460"/><ellipse class="solid" cx="106" cy="132" rx="21" ry="15"/><ellipse class="solid" cx="106" cy="322" rx="21" ry="34"/><ellipse class="solid" cx="106" cy="512" rx="21" ry="15"/><path d="M101 156V278M101 366V488" stroke="var(--page)" stroke-width="4"/>
+<rect class="solid" x="513" y="92" width="26" height="460"/><ellipse class="solid" cx="526" cy="132" rx="21" ry="15"/><ellipse class="solid" cx="526" cy="322" rx="21" ry="34"/><ellipse class="solid" cx="526" cy="512" rx="21" ry="15"/><path d="M521 156V278M521 366V488" stroke="var(--page)" stroke-width="4"/>
+<path d="M688 316V660" stroke="var(--field)" stroke-width="22"/>
+<path class="solid" d="M688 617V644A78 27 0 0 0 844 644V617Z"/><path d="M688 643A78 27 0 0 0 844 643" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M693 590V617A78 27 0 0 0 849 617V590Z"/><path d="M693 616A78 27 0 0 0 849 616" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M684 563V590A78 27 0 0 0 840 590V563Z"/><path d="M684 589A78 27 0 0 0 840 589" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M691 536V563A78 27 0 0 0 847 563V536Z"/><path d="M691 562A78 27 0 0 0 847 562" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M682 509V536A78 27 0 0 0 838 536V509Z"/><path d="M682 535A78 27 0 0 0 838 535" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M692 482V509A78 27 0 0 0 848 509V482Z"/><path d="M692 508A78 27 0 0 0 848 508" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M688 455V482A78 27 0 0 0 844 482V455Z"/><path d="M688 481A78 27 0 0 0 844 481" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M685 428V455A78 27 0 0 0 841 455V428Z"/><path d="M685 454A78 27 0 0 0 841 454" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M693 401V428A78 27 0 0 0 849 428V401Z"/><path d="M693 427A78 27 0 0 0 849 427" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M688 374V401A78 27 0 0 0 844 401V374Z"/><path d="M688 400A78 27 0 0 0 844 400" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M693 347V374A78 27 0 0 0 849 374V347Z"/><path d="M693 373A78 27 0 0 0 849 373" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M684 320V347A78 27 0 0 0 840 347V320Z"/><path d="M684 346A78 27 0 0 0 840 346" stroke="var(--field)" stroke-width="3.5"/>
+<g transform="translate(762.0 320.0) rotate(0)"><path class="solid" d="M-78 0V2.0A78 26.5 0 0 0 78 2.0V0Z"/><path d="M-78 2.0A78 26.5 0 0 0 78 2.0V0H-78Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="78" ry="26.5"/><ellipse class="thin" rx="54.6" ry="18.6"/><text transform="scale(1.25 0.37)" y="27.3" font-size="78">$</text></g>
+<path d="M550 529V684" stroke="var(--field)" stroke-width="22"/>
+<path class="solid" d="M550 641V668A78 27 0 0 0 706 668V641Z"/><path d="M550 667A78 27 0 0 0 706 667" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M555 614V641A78 27 0 0 0 711 641V614Z"/><path d="M555 640A78 27 0 0 0 711 640" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M546 587V614A78 27 0 0 0 702 614V587Z"/><path d="M546 613A78 27 0 0 0 702 613" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M553 560V587A78 27 0 0 0 709 587V560Z"/><path d="M553 586A78 27 0 0 0 709 586" stroke="var(--field)" stroke-width="3.5"/>
+<path class="solid" d="M544 533V560A78 27 0 0 0 700 560V533Z"/><path d="M544 559A78 27 0 0 0 700 559" stroke="var(--field)" stroke-width="3.5"/>
+<g transform="translate(622.0 533.0) rotate(0)"><path class="solid" d="M-78 0V2.0A78 26.5 0 0 0 78 2.0V0Z"/><path d="M-78 2.0A78 26.5 0 0 0 78 2.0V0H-78Z" class="solid" stroke="var(--ink)" stroke-width="4"/><ellipse class="paper" rx="78" ry="26.5"/><ellipse class="thin" rx="54.6" ry="18.6"/><text transform="scale(1.25 0.37)" y="27.3" font-size="78">$</text></g>
+</svg>
+
     </section>
 
     <section class="section wrap" id="explore" aria-labelledby="explore-title">
       <div class="split explore-intro">
         <div>
-          <p class="eyebrow">01 / Explore</p>
           <h2 id="explore-title" class="h2">Filter the relationship, not the evidence.</h2>
           <p class="prose">Choose continents and a year range. The browser refits the regression, redraws both charts, and updates every readout for the exact rows in your selection.</p>
         </div>
-        <div class="card filter-card">
+        <div class="filter-card">
           <div class="filter-group" role="group" aria-labelledby="continent-filter-label">
             <span class="label" id="continent-filter-label">Continent</span>
             <div class="chip-row" id="continent-chips"></div>
@@ -119,29 +184,41 @@
       <div class="chart-block">
         <div class="section-heading">
           <h3 class="h3">Income vs. life expectancy</h3>
-          <p class="lead">Each point is one country in one year. The x-axis is log-scaled GDP per capita, and the line is the OLS fit for the current selection.</p>
+          <p class="lead">Each point is one country in one year. The x-axis is income per person (GDP per capita) on a log scale, and the line is the best fit for the current selection.</p>
         </div>
-        <div class="card chart-card">
+        <div class="chart-card">
           <div class="chart-legend" id="scatter-legend" aria-hidden="false"></div>
-          <svg id="scatter-chart" viewBox="0 0 920 520" role="img" aria-labelledby="scatter-title scatter-desc" preserveAspectRatio="xMidYMid meet">
+          <div class="scroll"><svg id="scatter-chart" viewBox="0 0 920 520" role="img" aria-labelledby="scatter-title scatter-desc" preserveAspectRatio="xMidYMid meet">
             <title id="scatter-title">Scatter plot of GDP per capita versus life expectancy</title>
             <desc id="scatter-desc">Log-scaled GDP per capita on the x-axis, life expectancy in years on the y-axis, points colored by continent, with an overlaid OLS regression line.</desc>
-          </svg>
+          </svg></div>
           <div class="readout-row"><span>Filtered fit: slope <strong id="live-slope">...</strong> years per 10x income, 95% CI <span id="live-ci">...</span>, p <span id="live-p">...</span>, R2 <span id="live-r2">...</span>, n <span id="live-n">...</span></span></div>
         </div>
       </div>
     </section>
 
+    <section class="section band" id="answer" aria-labelledby="answer-title">
+      <div class="wrap">
+        <h2 id="answer-title" class="h2">On average, yes. The answer in four numbers.</h2>
+        <div class="stats" id="hero-stats" aria-live="polite">
+          <div class="stat"><b id="stat-slope">...</b><span>of life per 10x income (slope)<br><span id="stat-slope-ci">95% CI ...</span></span></div>
+          <div class="stat"><b id="stat-p">...</b><span>p-value<br>Two-sided t-test, H0: slope = 0</span></div>
+          <div class="stat"><b id="stat-r2">...</b><span>R2<br>Variance explained</span></div>
+          <div class="stat"><b id="stat-n">...</b><span>n<br>Country-year observations, full dataset</span></div>
+        </div>
+        <p class="hero-note">Every number above is computed live from <code>data/findings.json</code> and client-side OLS. Nothing on this page is hand-typed.</p>
+      </div>
+    </section>
+
     <section class="section band" id="continents" aria-labelledby="continents-title">
       <div class="wrap">
-        <p class="eyebrow">02 / Continents</p>
         <h2 id="continents-title" class="h2">The same selection, viewed by place.</h2>
         <p class="lead">Bars show mean life expectancy for the current selection. Error bars are 95% confidence intervals from the t-distribution.</p>
-        <div class="card chart-card">
-          <svg id="bar-chart" viewBox="0 0 920 420" role="img" aria-labelledby="bar-title bar-desc" preserveAspectRatio="xMidYMid meet">
+        <div class="chart-card">
+          <div class="scroll"><svg id="bar-chart" viewBox="0 0 920 420" role="img" aria-labelledby="bar-title bar-desc" preserveAspectRatio="xMidYMid meet">
             <title id="bar-title">Bar chart of mean life expectancy by continent</title>
             <desc id="bar-desc">Bars show mean life expectancy by continent with 95 percent confidence interval error bars for the current filter selection.</desc>
-          </svg>
+          </svg></div>
           <div class="readout-row" id="anova-readout">One-way ANOVA across continents, current selection: F <span id="anova-f">...</span>, p <span id="anova-p">...</span></div>
         </div>
       </div>
@@ -150,14 +227,13 @@
     <section class="section wrap" id="methodology" aria-labelledby="methodology-title">
       <div class="split">
         <div>
-          <p class="eyebrow">03 / Methodology</p>
           <h2 id="methodology-title" class="h2">A transparent model with a live check.</h2>
           <p class="prose">The headline is an ordinary least squares regression, and every filter is recomputed in the browser from the underlying country-year rows.</p>
           <div class="code" aria-label="Regression formula">lifeExp = beta0 + beta1 * log10(gdpPercap) + error</div>
         </div>
         <ol class="steps">
           <li><div><b>Model</b><p><code>lifeExp = beta0 + beta1 * log10(gdpPercap) + error</code>, fit by ordinary least squares because income is heavily right-skewed.</p></div></li>
-          <li><div><b>Inference</b><p>The slope gets a t-distribution based 95% confidence interval and a two-sided p-value.</p></div></li>
+          <li><div><b>How sure we are (inference)</b><p>The slope gets a t-distribution based 95% confidence interval and a two-sided p-value.</p></div></li>
           <li><div><b>Client-side recomputation</b><p>Changing a filter refits the model from scratch with the closed-form normal equations. No filtered answer is looked up.</p></div></li>
           <li><div><b>Dataset provenance</b><p id="methodology-dataset">Loading dataset provenance...</p></div></li>
         </ol>
@@ -166,9 +242,8 @@
 
     <section class="section band" id="limitations" aria-labelledby="limitations-title">
       <div class="wrap">
-        <p class="eyebrow">04 / Limitations</p>
         <h2 id="limitations-title" class="h2">What the data cannot tell us.</h2>
-        <div class="card limitations-card">
+        <div class="limitations-card">
           <ul class="limitations-list">
             <li><strong>Observational, not experimental.</strong> No country was randomly assigned an income level, so reverse causation and confounding remain possible.</li>
             <li><strong>Country-level aggregation.</strong> GDP per capita and life expectancy are national averages, not measures of within-country inequality.</li>

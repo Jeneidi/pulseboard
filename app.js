@@ -327,7 +327,7 @@ function renderHero() {
   methodEl.appendChild(p1);
   methodEl.appendChild(link);
   const rest = document.createElement("span");
-  rest.textContent = ` — downloaded ${ds.download_date}, SHA-256 ${ds.sha256}. ${ds.license_note} n = ${FINDINGS.meta.n_rows.toLocaleString("en-US")} country-year rows across ${FINDINGS.meta.n_countries} countries, ${FINDINGS.meta.year_min}–${FINDINGS.meta.year_max}.`;
+  rest.textContent = `, downloaded ${ds.download_date}, SHA-256 ${ds.sha256}. ${ds.license_note} n = ${FINDINGS.meta.n_rows.toLocaleString("en-US")} country-year rows across ${FINDINGS.meta.n_countries} countries, ${FINDINGS.meta.year_min}–${FINDINGS.meta.year_max}.`;
   methodEl.appendChild(rest);
 }
 
@@ -502,8 +502,8 @@ function renderScatter(rows, fit) {
   lineItem.className = "legend-item";
   const lineSwatch = document.createElement("span");
   lineSwatch.style.display = "inline-block";
-  lineSwatch.style.width = "14px";
-  lineSwatch.style.height = "2.5px";
+  lineSwatch.style.width = "28px";
+  lineSwatch.style.height = "5px";
   lineSwatch.style.background = cssColor("--chart-line");
   lineItem.appendChild(lineSwatch);
   const lineLabel = document.createElement("span");
@@ -542,7 +542,7 @@ function renderBarChart(rows) {
   const yScale = (v) => margin.top + plotH - (v / yMax) * plotH;
 
   const bandWidth = plotW / present.length;
-  const barWidth = Math.min(70, bandWidth * 0.5);
+  const barWidth = Math.min(110, bandWidth * 0.62);
 
   const gridGroup = svgEl("g");
   const yTicks = [0, 20, 40, 60, 80];
@@ -567,8 +567,6 @@ function renderBarChart(rows) {
         width: barWidth,
         height: Math.max(barH, 0),
         fill: color,
-        "fill-opacity": 0.75,
-        rx: 4,
       })
     );
 
@@ -576,12 +574,12 @@ function renderBarChart(rows) {
     const yHi = yScale(s.ci95High);
     const yLo = yScale(s.ci95Low);
     const chartInk = cssColor("--chart-ink");
-    svg.appendChild(svgEl("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, stroke: chartInk, "stroke-width": 1.6 }));
+    svg.appendChild(svgEl("line", { x1: cx, x2: cx, y1: yHi, y2: yLo, stroke: chartInk, "stroke-width": 2 }));
     svg.appendChild(svgEl("line", { x1: cx - 8, x2: cx + 8, y1: yHi, y2: yHi, stroke: chartInk, "stroke-width": 1.6 }));
     svg.appendChild(svgEl("line", { x1: cx - 8, x2: cx + 8, y1: yLo, y2: yLo, stroke: chartInk, "stroke-width": 1.6 }));
 
     svg.appendChild(textEl({ x: cx, y: height - margin.bottom + 20, "text-anchor": "middle" }, s.continent, "axis-label"));
-    svg.appendChild(textEl({ x: cx, y: barY - 10, "text-anchor": "middle" }, s.mean.toFixed(1), "axis-label"));
+    svg.appendChild(textEl({ x: cx, y: yHi - 10, "text-anchor": "middle" }, s.mean.toFixed(1), "bar-value"));
   });
 }
 

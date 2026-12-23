@@ -152,7 +152,7 @@ modest effects would be "significant" — the practical magnitude (R² = 0.65,
 
 ```
 index.html              dashboard markup
-styles.css               dark cyan/lime data-viz theme
+kit.css, site.css         page styles (shared kit + this site)
 app.js                    chart rendering + client-side OLS/ANOVA + filters
 analysis/analyze.py       the real Python analysis (run during build)
 data/gapminder_raw.csv    raw downloaded CSV (checksum-verified input)
