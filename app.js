@@ -5,7 +5,7 @@
  *
  * Loads data/gapminder.json (raw country-year rows) and data/findings.json
  * (precomputed Python results) and renders:
- *   - hero headline stats (from findings.json, server-computed)
+ *   - hero headline stats (from findings.json, precomputed)
  *   - a log-x scatter plot of gdpPercap vs lifeExp with an OLS fit line
  *   - a bar chart of mean lifeExp per continent with 95% CI error bars
  *   - continent + year-range filters that recompute the OLS fit and the
@@ -79,9 +79,9 @@ function betacf(x, a, b) {
     d = 1 / d;
     const del = d * c;
     h *= del;
-    if (Math.abs(del - 1) < EPS) break;
+    if (Math.abs(del - 1) < EPS) return h;
   }
-  return h;
+  return NaN;
 }
 
 function logGamma(x) {
@@ -130,6 +130,7 @@ function tCriticalValue(df, alpha) {
   for (let i = 0; i < 100; i++) {
     const mid = (lo + hi) / 2;
     const p = tTwoSidedPValue(mid, df);
+    if (!Number.isFinite(p)) return NaN;
     if (p > target) {
       lo = mid;
     } else {
@@ -143,7 +144,9 @@ function tCriticalValue(df, alpha) {
  * Simple linear regression y = a + b*x via closed-form normal equations,
  * with standard error, two-sided p-value, and 95% CI for the slope.
  */
-function simpleOLS(xs, ys) {
+function simpleOLS(rows) {
+  const xs = rows.map((d) => Math.log10(d.gdpPercap));
+  const ys = rows.map((d) => d.lifeExp);
   const n = xs.length;
   if (n < 3) {
     return { slope: NaN, intercept: NaN, se: NaN, ci95Low: NaN, ci95High: NaN, p: NaN, r2: NaN, n };
@@ -168,22 +171,27 @@ function simpleOLS(xs, ys) {
   const slope = sxy / sxx;
   const intercept = meanY - slope * meanX;
 
-  // residual sum of squares
+  // Sum slope scores within countries before squaring (statsmodels cluster covariance).
+  const scores = new Map();
   let rss = 0;
   for (let i = 0; i < n; i++) {
     const pred = intercept + slope * xs[i];
     const resid = ys[i] - pred;
     rss += resid * resid;
+    const country = rows[i].country;
+    scores.set(country, (scores.get(country) || 0) + (xs[i] - meanX) * resid);
   }
-  const df = n - 2;
-  const mse = rss / df;
-  const seSlope = Math.sqrt(mse / sxx);
+  const r2 = 1 - rss / syy;
+  const g = scores.size;
+  if (g <= 2) return { slope, intercept, r2, n, se: NaN, ci95Low: NaN, ci95High: NaN, p: NaN };
+  const df = g - 1;
+  const correction = (g / df) * ((n - 1) / (n - 2));
+  const seSlope = Math.sqrt(correction) * Math.hypot(...scores.values()) / sxx;
   const tStat = slope / seSlope;
   const p = tTwoSidedPValue(tStat, df);
   const tCrit = tCriticalValue(df, 0.05);
   const ci95Low = slope - tCrit * seSlope;
   const ci95High = slope + tCrit * seSlope;
-  const r2 = 1 - rss / syy;
 
   return { slope, intercept, se: seSlope, ci95Low, ci95High, p, r2, n, df };
 }
@@ -192,7 +200,7 @@ function meanCI95(values) {
   const n = values.length;
   const mean = values.reduce((a, b) => a + b, 0) / n;
   if (n < 2) {
-    return { mean, ci95Low: mean, ci95High: mean, n };
+    return { mean, ci95Low: NaN, ci95High: NaN, n };
   }
   let ss = 0;
   for (const v of values) ss += (v - mean) * (v - mean);
@@ -223,9 +231,9 @@ function oneWayAnovaF(groups) {
   return { f, dfBetween, dfWithin };
 }
 
-/** Approximate two-sided p-value for the F distribution via the incomplete beta relation. */
+/** Upper-tail p-value for the F distribution via the incomplete beta relation. */
 function fPValue(f, df1, df2) {
-  if (!isFinite(f) || f <= 0) return 1;
+  if (f < 0 || df1 <= 0 || df2 <= 0) return NaN;
   const x = df2 / (df2 + df1 * f);
   return incompleteBeta(x, df2 / 2, df1 / 2);
 }
@@ -235,18 +243,18 @@ function fPValue(f, df1, df2) {
 // ---------------------------------------------------------------------------
 
 function fmtNum(x, digits = 2) {
-  if (!isFinite(x)) return "—";
+  if (!Number.isFinite(x)) return "n/a";
   return x.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function fmtP(p) {
-  if (!isFinite(p)) return "—";
+  if (!Number.isFinite(p)) return "n/a";
   if (p < 0.0001) return "p < 0.0001";
   return `p = ${p.toFixed(4)}`;
 }
 
 function fmtPShort(p) {
-  if (!isFinite(p)) return "—";
+  if (!Number.isFinite(p)) return "n/a";
   if (p < 0.0001) return "< 0.0001";
   return p.toFixed(4);
 }
@@ -302,7 +310,7 @@ function getFilteredRows() {
 }
 
 // ---------------------------------------------------------------------------
-// Rendering: hero stats (server-computed, full dataset)
+// Rendering: hero stats (precomputed, full dataset)
 // ---------------------------------------------------------------------------
 
 function renderHero() {
@@ -310,7 +318,7 @@ function renderHero() {
   document.getElementById("hero-n").textContent = h.n.toLocaleString("en-US");
   document.getElementById("stat-slope").textContent = `+${fmtNum(h.slope, 2)} yrs`;
   document.getElementById("stat-slope-ci").textContent =
-    `95% CI [${fmtNum(h.ci95_low, 2)}, ${fmtNum(h.ci95_high, 2)}]`;
+    `95% confidence range [${fmtNum(h.ci95_low, 2)}, ${fmtNum(h.ci95_high, 2)}]`;
   document.getElementById("stat-p").textContent = h.p_value < 1e-15 ? "p < 1e-15" : fmtP(h.p_value);
   document.getElementById("stat-r2").textContent = fmtNum(h.r_squared, 3);
   document.getElementById("stat-n").textContent = h.n.toLocaleString("en-US");
@@ -327,7 +335,7 @@ function renderHero() {
   methodEl.appendChild(p1);
   methodEl.appendChild(link);
   const rest = document.createElement("span");
-  rest.textContent = `, downloaded ${ds.download_date}, SHA-256 ${ds.sha256}. ${ds.license_note} n = ${FINDINGS.meta.n_rows.toLocaleString("en-US")} country-year rows across ${FINDINGS.meta.n_countries} countries, ${FINDINGS.meta.year_min}–${FINDINGS.meta.year_max}.`;
+  rest.textContent = `, downloaded ${ds.download_date}, SHA-256 ${ds.sha256}. ${ds.license_note} n = ${FINDINGS.meta.n_rows.toLocaleString("en-US")} country-year rows across ${FINDINGS.meta.n_countries} countries, ${FINDINGS.meta.year_min}-${FINDINGS.meta.year_max}.`;
   methodEl.appendChild(rest);
 }
 
@@ -376,7 +384,7 @@ function renderYearControls() {
     }
     state.yearMin = lo;
     state.yearMax = hi;
-    readout.textContent = `${lo} – ${hi}`;
+    readout.textContent = `${lo} - ${hi}`;
     update();
   };
 
@@ -389,7 +397,7 @@ function renderYearControls() {
     state.yearMax = 2007;
     minSlider.value = "1952";
     maxSlider.value = "2007";
-    readout.textContent = "1952 – 2007";
+    readout.textContent = "1952 - 2007";
     renderFilterChips();
     update();
   });
@@ -405,8 +413,8 @@ function renderScatter(rows, fit) {
   const svg = document.getElementById("scatter-chart");
   clearSvg(svg);
   // restore title/desc (cleared above) for a11y
-  svg.appendChild((() => { const t = svgEl("title"); t.textContent = "Scatter plot of GDP per capita versus life expectancy"; return t; })());
-  svg.appendChild((() => { const d = svgEl("desc"); d.textContent = "Log-scaled GDP per capita on the x-axis, life expectancy in years on the y-axis, points colored by continent, with an overlaid OLS regression line."; return d; })());
+  svg.appendChild((() => { const t = svgEl("title"); t.textContent = "Economic output per person and life expectancy"; return t; })());
+  svg.appendChild((() => { const d = svgEl("desc"); d.textContent = "Output per person increases to the right and life expectancy increases upward. Colors show continents. The line shows the overall pattern."; return d; })());
 
   const { width, height, margin } = SCATTER;
   const plotW = width - margin.left - margin.right;
@@ -441,7 +449,7 @@ function renderScatter(rows, fit) {
   }
   svg.appendChild(gridGroup);
 
-  svg.appendChild(textEl({ x: width / 2, y: height - 12, "text-anchor": "middle" }, "GDP per capita (log scale, USD)", "axis-title"));
+  svg.appendChild(textEl({ x: width / 2, y: height - 12, "text-anchor": "middle" }, "Output per person in U.S. dollars", "axis-title"));
   svg.appendChild(
     svgEl("text", {
       x: 18,
@@ -507,7 +515,7 @@ function renderScatter(rows, fit) {
   lineSwatch.style.background = cssColor("--chart-line");
   lineItem.appendChild(lineSwatch);
   const lineLabel = document.createElement("span");
-  lineLabel.textContent = "OLS fit (current selection)";
+  lineLabel.textContent = "Line for the selected records";
   lineItem.appendChild(lineLabel);
   legend.appendChild(lineItem);
 }
@@ -518,30 +526,37 @@ function renderScatter(rows, fit) {
 
 const BAR = { width: 920, height: 420, margin: { top: 24, right: 24, bottom: 56, left: 64 } };
 
-function renderBarChart(rows) {
+function continentGroups(rows) {
+  const countries = new Map();
+  for (const { country, continent, lifeExp } of rows) {
+    if (!countries.has(country)) countries.set(country, { continent, total: 0, n: 0 });
+    const entry = countries.get(country);
+    entry.total += lifeExp;
+    entry.n++;
+  }
+  const groups = new Map();
+  for (const c of CONTINENT_ORDER) {
+    if (state.continents.has(c)) groups.set(c, []);
+  }
+  for (const { continent, total, n } of countries.values()) groups.get(continent).push(total / n);
+  return groups;
+}
+
+function renderBarChart(groups) {
   const svg = document.getElementById("bar-chart");
   clearSvg(svg);
-  svg.appendChild((() => { const t = svgEl("title"); t.textContent = "Bar chart of mean life expectancy by continent"; return t; })());
-  svg.appendChild((() => { const d = svgEl("desc"); d.textContent = "Bars show mean life expectancy per continent for the current filter selection with 95 percent confidence interval error bars."; return d; })());
+  svg.appendChild((() => { const t = svgEl("title"); t.textContent = "Average life expectancy by continent"; return t; })());
+  svg.appendChild((() => { const d = svgEl("desc"); d.textContent = "Bars show average life expectancy by continent for your selection. Lines show a range at 95 percent confidence."; return d; })());
 
   const { width, height, margin } = BAR;
   const plotW = width - margin.left - margin.right;
   const plotH = height - margin.top - margin.bottom;
 
-  const present = CONTINENT_ORDER.filter((c) => state.continents.has(c));
-  const groupedByContinent = {};
-  for (const c of present) groupedByContinent[c] = [];
-  for (const d of rows) {
-    if (groupedByContinent[d.continent]) groupedByContinent[d.continent].push(d.lifeExp);
-  }
-
-  const stats = present.map((c) => ({ continent: c, ...meanCI95(groupedByContinent[c].length ? groupedByContinent[c] : [0]) }));
-
-  const yMin = 0;
+  const stats = Array.from(groups, ([continent, values]) => ({ continent, ...meanCI95(values) }));
   const yMax = 90;
   const yScale = (v) => margin.top + plotH - (v / yMax) * plotH;
 
-  const bandWidth = plotW / present.length;
+  const bandWidth = plotW / stats.length;
   const barWidth = Math.min(110, bandWidth * 0.62);
 
   const gridGroup = svgEl("g");
@@ -552,7 +567,7 @@ function renderBarChart(rows) {
     gridGroup.appendChild(textEl({ x: margin.left - 10, y: y + 4, "text-anchor": "end" }, String(t), "axis-label"));
   }
   svg.appendChild(gridGroup);
-  svg.appendChild(textEl({ x: 18, y: margin.top + plotH / 2, "text-anchor": "middle", transform: `rotate(-90 18 ${margin.top + plotH / 2})` }, "Mean life expectancy (years)", "axis-title"));
+  svg.appendChild(textEl({ x: 18, y: margin.top + plotH / 2, "text-anchor": "middle", transform: `rotate(-90 18 ${margin.top + plotH / 2})` }, "Average life expectancy (years)", "axis-title"));
 
   stats.forEach((s, i) => {
     const cx = margin.left + bandWidth * i + bandWidth / 2;
@@ -591,26 +606,21 @@ function update() {
   const rows = getFilteredRows();
 
   // client-side OLS on filtered subset
-  const xs = rows.map((d) => Math.log10(d.gdpPercap));
-  const ys = rows.map((d) => d.lifeExp);
-  const fit = simpleOLS(xs, ys);
+  const fit = simpleOLS(rows);
 
-  document.getElementById("live-slope").textContent = isFinite(fit.slope) ? `+${fmtNum(fit.slope, 2)}` : "—";
+  document.getElementById("live-slope").textContent = isFinite(fit.slope) ? `${fit.slope > 0 ? "+" : ""}${fmtNum(fit.slope, 2)}` : "n/a";
   document.getElementById("live-ci").textContent = isFinite(fit.ci95Low)
     ? `[${fmtNum(fit.ci95Low, 2)}, ${fmtNum(fit.ci95High, 2)}]`
-    : "[—, —]";
-  document.getElementById("live-p").textContent = isFinite(fit.p) ? fmtPShort(fit.p) : "—";
-  document.getElementById("live-r2").textContent = isFinite(fit.r2) ? fmtNum(fit.r2, 3) : "—";
+    : "n/a";
+  document.getElementById("live-p").textContent = isFinite(fit.p) ? fmtPShort(fit.p) : "n/a";
+  document.getElementById("live-r2").textContent = isFinite(fit.r2) ? fmtNum(fit.r2, 3) : "n/a";
   document.getElementById("live-n").textContent = rows.length.toLocaleString("en-US");
 
   renderScatter(rows, fit);
-  renderBarChart(rows);
+  const byContinent = continentGroups(rows);
+  renderBarChart(byContinent);
 
-  // ANOVA on filtered subset (only meaningful with 2+ continents present)
-  const present = CONTINENT_ORDER.filter((c) => state.continents.has(c));
-  const groups = present
-    .map((c) => rows.filter((d) => d.continent === c).map((d) => d.lifeExp))
-    .filter((g) => g.length > 1);
+  const groups = Array.from(byContinent.values());
   const anovaF = document.getElementById("anova-f");
   const anovaP = document.getElementById("anova-p");
   if (groups.length >= 2) {
@@ -619,27 +629,48 @@ function update() {
     anovaF.textContent = fmtNum(f, 2);
     anovaP.textContent = fmtPShort(p);
   } else {
-    anovaF.textContent = "—";
-    anovaP.textContent = "n/a (need ≥2 continents)";
+    anovaF.textContent = "n/a";
+    anovaP.textContent = "n/a (choose at least 2 continents)";
   }
 }
 
 // ---------------------------------------------------------------------------
-// Self-check: client OLS vs. Python headline slope on the FULL dataset.
-// Logged to console only — does not alter the UI.
+// Verify the panel and the full fit before displaying either file.
 // ---------------------------------------------------------------------------
 
 function selfCheck() {
-  const xs = RAW_DATA.map((d) => Math.log10(d.gdpPercap));
-  const ys = RAW_DATA.map((d) => d.lifeExp);
-  const fit = simpleOLS(xs, ys);
-  const pySlope = FINDINGS.headline.slope;
-  const diff = Math.abs(fit.slope - pySlope);
-  // eslint-disable-next-line no-console
-  console.log(
-    `[PulseBoard self-check] JS slope=${fit.slope.toFixed(6)} vs Python slope=${pySlope.toFixed(6)} ` +
-      `(abs diff=${diff.toExponential(3)})`
-  );
+  const { headline: h, meta, dataset } = FINDINGS;
+  if (!dataset.source_url?.startsWith("https://") || !dataset.sha256 ||
+      !dataset.download_date || !dataset.license_note) {
+    throw new Error("Missing dataset provenance");
+  }
+  const countries = new Map();
+  const seen = new Set();
+  for (const d of RAW_DATA) {
+    const key = `${d.country}:${d.year}`;
+    if (typeof d.country !== "string" || !d.country || !CONTINENT_ORDER.includes(d.continent) ||
+        (countries.has(d.country) && countries.get(d.country) !== d.continent) ||
+        !meta.years.includes(d.year) || seen.has(key) ||
+        ![d.gdpPercap, d.lifeExp, d.pop].every(v => Number.isFinite(v) && v > 0)) {
+      throw new Error("Invalid country-year record");
+    }
+    countries.set(d.country, d.continent);
+    seen.add(key);
+  }
+  if (countries.size !== meta.n_countries || seen.size !== meta.n_rows ||
+      seen.size !== countries.size * meta.years.length || seen.size !== h.n ||
+      CONTINENT_ORDER.some(c => !RAW_DATA.some(d => d.continent === c))) {
+    throw new Error("Incomplete country panel");
+  }
+  const fit = simpleOLS(RAW_DATA);
+  const checks = { slope: fit.slope, ci95_low: fit.ci95Low, ci95_high: fit.ci95High,
+    r_squared: fit.r2, p_value: fit.p };
+  for (const [key, value] of Object.entries(checks)) {
+    if (!Number.isFinite(h[key]) || !Number.isFinite(value) ||
+        Math.abs(value - h[key]) > 1e-7 * Math.abs(value)) {
+      throw new Error(`Full fit disagrees with findings.json: ${key}`);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -649,17 +680,19 @@ function selfCheck() {
 async function init() {
   try {
     await loadData();
+    selfCheck();
+    renderHero();
+    renderFilterChips();
+    renderYearControls();
+    update();
   } catch (err) {
-    document.getElementById("hero-n").textContent = "error";
+    document.getElementById("hero-summary").textContent = "Data unavailable. The files could not be loaded or verified.";
+    for (const id of ["hero-actions", "explore", "answer", "continents", "methodology"]) {
+      document.getElementById(id).hidden = true;
+    }
     // eslint-disable-next-line no-console
     console.error("PulseBoard failed to load data:", err);
-    return;
   }
-  renderHero();
-  renderFilterChips();
-  renderYearControls();
-  update();
-  selfCheck();
 }
 
 document.addEventListener("DOMContentLoaded", init);

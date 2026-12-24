@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PulseBoard - Income &amp; Life Expectancy, Statistically</title>
-  <meta name="description" content="A reproducible statistics dashboard: does national income predict life expectancy? Real OLS regression, p-values, and 95% confidence intervals on the public Gapminder dataset.">
+  <title>PulseBoard - Economic output and life expectancy</title>
+  <meta name="description" content="Compare economic output per person and life expectancy across countries. Choose years and continents to see how the pattern changes.">
   <meta name="theme-color" content="#7FD9F2">
   <meta name="color-scheme" content="light">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%237FD9F2'/%3E%3Cg transform='translate(4 4) scale(.667)' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3Cpath d='M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27'/%3E%3C/g%3E%3C/svg%3E">
@@ -25,8 +25,9 @@
         <ul class="nav-links">
           <li><a href="#explore">Explore</a></li>
           <li><a href="#continents">Continents</a></li>
-          <li><a href="#methodology">Methodology</a></li>
-          <li><a href="#limitations">Limitations</a></li>
+          <li><a href="#methodology">Method</a></li>
+          <li><a href="#limitations">Limits</a></li>
+          <li><a href="#technical">Technical details</a></li>
         </ul>
       </nav>
       <div class="header-actions">
@@ -43,8 +44,9 @@
         <ul class="mobile-nav-links">
           <li><a href="#explore">Explore</a></li>
           <li><a href="#continents">Continents</a></li>
-          <li><a href="#methodology">Methodology</a></li>
-          <li><a href="#limitations">Limitations</a></li>
+          <li><a href="#methodology">Method</a></li>
+          <li><a href="#limitations">Limits</a></li>
+          <li><a href="#technical">Technical details</a></li>
           <li><a href="https://github.com/Jeneidi/pulseboard" target="_blank" rel="noopener">GitHub</a></li>
         </ul>
         <a class="btn btn-primary mobile-nav-cta" href="#explore">Explore the data</a>
@@ -56,12 +58,12 @@
     <section class="hero wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-text">
       <h1 id="hero-title" class="display">
-        <span class="line"><span>Do richer</span></span>
-        <span class="line"><span>countries</span></span>
+        <span class="line"><span>Do people in</span></span>
+        <span class="line"><span>richer countries</span></span>
         <span class="line"><span>live longer?</span></span>
       </h1>
-      <p class="lead hero-sub">PulseBoard asks if national income predicts how long people live. It draws the best-fit line (an OLS regression) through <strong id="hero-n">...</strong> country-year records from the public <strong>Gapminder</strong> dataset (1952-2007).</p>
-      <div class="hero-actions">
+      <p class="lead hero-sub" id="hero-summary" role="status">PulseBoard helps health analysts see how life expectancy varies with a country’s economic output per person. It uses <strong id="hero-n">...</strong> records from <strong>Gapminder</strong> (1952-2007). Asking “how many times as much?” explained 65.2% of the differences in life expectancy. Asking “how many more dollars?” explained 34.1%. Neither comparison proves cause.</p>
+      <div class="hero-actions" id="hero-actions">
         <a class="btn btn-primary" href="#explore">Explore the data</a>
         <a class="btn btn-ghost" href="#methodology">See the method</a>
       </div>
@@ -161,8 +163,8 @@
     <section class="section wrap" id="explore" aria-labelledby="explore-title">
       <div class="split explore-intro">
         <div>
-          <h2 id="explore-title" class="h2">Filter the relationship, not the evidence.</h2>
-          <p class="prose">Choose continents and a year range. The browser refits the regression, redraws both charts, and updates every readout for the exact rows in your selection.</p>
+          <h2 id="explore-title" class="h2">Compare years and continents.</h2>
+          <p class="prose">Across all records, life expectancy was an estimated 19.35 years longer where output per person was ten times as high. We checked both methods against the records we used to find the pattern. We did not test forecasts. Choose years and continents to update both charts. The full results stay fixed.</p>
         </div>
         <div class="filter-card">
           <div class="filter-group" role="group" aria-labelledby="continent-filter-label">
@@ -183,43 +185,43 @@
 
       <div class="chart-block">
         <div class="section-heading">
-          <h3 class="h3">Income vs. life expectancy</h3>
-          <p class="lead">Each point is one country in one year. The x-axis is income per person (GDP per capita) on a log scale, and the line is the best fit for the current selection.</p>
+          <h3 class="h3">Economic output and life expectancy</h3>
+          <p class="lead">Each dot is one country in one year. Output per person is the value of goods and services a country produces divided by its population. We call it GDP per person. Each big step to the right means ten times as much output per person. The line shows the pattern for your selection.</p>
         </div>
         <div class="chart-card">
           <div class="chart-legend" id="scatter-legend" aria-hidden="false"></div>
           <div class="scroll"><svg id="scatter-chart" viewBox="0 0 920 520" role="img" aria-labelledby="scatter-title scatter-desc" preserveAspectRatio="xMidYMid meet">
-            <title id="scatter-title">Scatter plot of GDP per capita versus life expectancy</title>
-            <desc id="scatter-desc">Log-scaled GDP per capita on the x-axis, life expectancy in years on the y-axis, points colored by continent, with an overlaid OLS regression line.</desc>
+            <title id="scatter-title">Economic output per person and life expectancy</title>
+            <desc id="scatter-desc">Output per person increases to the right and life expectancy increases upward. Colors show continents. The line shows the overall pattern.</desc>
           </svg></div>
-          <div class="readout-row"><span>Filtered fit: slope <strong id="live-slope">...</strong> years per 10x income, 95% CI <span id="live-ci">...</span>, p <span id="live-p">...</span>, R2 <span id="live-r2">...</span>, n <span id="live-n">...</span></span></div>
+          <div class="readout-row"><span>For your selection, the estimated difference for ten times the output per person is <strong id="live-slope">...</strong> years. The estimate is uncertain. The 95% confidence range in years is <span id="live-ci">...</span>. Fit score <span id="live-r2">...</span> out of 1 across <span id="live-n">...</span> records.</span></div>
         </div>
       </div>
     </section>
 
     <section class="section band" id="answer" aria-labelledby="answer-title">
       <div class="wrap">
-        <h2 id="answer-title" class="h2">On average, yes. The answer in four numbers.</h2>
+        <h2 id="answer-title" class="h2">Across all records, people tended to live longer in richer countries.</h2>
         <div class="stats" id="hero-stats" aria-live="polite">
-          <div class="stat"><b id="stat-slope">...</b><span>of life per 10x income (slope)<br><span id="stat-slope-ci">95% CI ...</span></span></div>
-          <div class="stat"><b id="stat-p">...</b><span>p-value<br>Two-sided t-test, H0: slope = 0</span></div>
-          <div class="stat"><b id="stat-r2">...</b><span>R2<br>Variance explained</span></div>
-          <div class="stat"><b id="stat-n">...</b><span>n<br>Country-year observations, full dataset</span></div>
+          <div class="stat"><b id="stat-slope">...</b><span>in life expectancy for 10× the output per person<br><span id="stat-slope-ci">95% CI ...</span></span></div>
+          <div class="stat"><b>0.341</b><span>Fit using dollar differences<br>1 is a perfect fit</span></div>
+          <div class="stat"><b id="stat-r2">...</b><span>Fit using multiples<br>1 is a perfect fit</span></div>
+          <div class="stat"><b id="stat-n">...</b><span>Records<br>Each covers one country in one year</span></div>
         </div>
-        <p class="hero-note">Every number above is computed live from <code>data/findings.json</code> and client-side OLS. Nothing on this page is hand-typed.</p>
+        <p class="hero-note">Higher fit scores mean the line comes closer to the dots. These scores describe past records. We did not test how well they predict the future.</p>
       </div>
     </section>
 
     <section class="section band" id="continents" aria-labelledby="continents-title">
       <div class="wrap">
-        <h2 id="continents-title" class="h2">The same selection, viewed by place.</h2>
-        <p class="lead">Bars show mean life expectancy for the current selection. Error bars are 95% confidence intervals from the t-distribution.</p>
+        <h2 id="continents-title" class="h2">Life expectancy by continent</h2>
+        <p class="lead">Each country counts once. We find each country’s average life expectancy for the years you picked. Each bar shows the average for one continent. The short lines show how much uncertainty surrounds each average (95% confidence). Oceania has only two countries.</p>
         <div class="chart-card">
           <div class="scroll"><svg id="bar-chart" viewBox="0 0 920 420" role="img" aria-labelledby="bar-title bar-desc" preserveAspectRatio="xMidYMid meet">
             <title id="bar-title">Bar chart of mean life expectancy by continent</title>
             <desc id="bar-desc">Bars show mean life expectancy by continent with 95 percent confidence interval error bars for the current filter selection.</desc>
           </svg></div>
-          <div class="readout-row" id="anova-readout">One-way ANOVA across continents, current selection: F <span id="anova-f">...</span>, p <span id="anova-p">...</span></div>
+          <div class="readout-row">Longer lines mean a less precise estimate. See Technical details for the test comparing continents.</div>
         </div>
       </div>
     </section>
@@ -227,15 +229,14 @@
     <section class="section wrap" id="methodology" aria-labelledby="methodology-title">
       <div class="split">
         <div>
-          <h2 id="methodology-title" class="h2">A transparent model with a live check.</h2>
-          <p class="prose">The headline is an ordinary least squares regression, and every filter is recomputed in the browser from the underlying country-year rows.</p>
-          <div class="code" aria-label="Regression formula">lifeExp = beta0 + beta1 * log10(gdpPercap) + error</div>
+          <h2 id="methodology-title" class="h2">How the estimates work.</h2>
+          <p class="prose">The first comparison asks how many dollars separate two countries. The second asks how many times as much one country produces per person. The second comparison fits these records better.</p>
         </div>
         <ol class="steps">
-          <li><div><b>Model</b><p><code>lifeExp = beta0 + beta1 * log10(gdpPercap) + error</code>, fit by ordinary least squares because income is heavily right-skewed.</p></div></li>
-          <li><div><b>How sure we are (inference)</b><p>The slope gets a t-distribution based 95% confidence interval and a two-sided p-value.</p></div></li>
-          <li><div><b>Client-side recomputation</b><p>Changing a filter refits the model from scratch with the closed-form normal equations. No filtered answer is looked up.</p></div></li>
-          <li><div><b>Dataset provenance</b><p id="methodology-dataset">Loading dataset provenance...</p></div></li>
+          <li><div><b>Compare countries</b><p>We count each country once per year in the records, regardless of its population.</p></div></li>
+          <li><div><b>Read the line</b><p>Compare the line at $1,000 and $10,000 per person. The difference in height gives you the estimated gap in years of life.</p></div></li>
+          <li><div><b>Allow for uncertainty</b><p>The same country appears in several years. We take that into account when estimating how precise the gap is.</p></div></li>
+          <li><div><b>Compare continents</b><p>First we average each country’s results across the years you chose. Then we compare those averages across continents.</p></div></li>
         </ol>
       </div>
     </section>
@@ -245,14 +246,31 @@
         <h2 id="limitations-title" class="h2">What the data cannot tell us.</h2>
         <div class="limitations-card">
           <ul class="limitations-list">
-            <li><strong>Observational, not experimental.</strong> No country was randomly assigned an income level, so reverse causation and confounding remain possible.</li>
-            <li><strong>Country-level aggregation.</strong> GDP per capita and life expectancy are national averages, not measures of within-country inequality.</li>
-            <li><strong>Five-year sampling.</strong> The data are recorded at five-year intervals from 1952 to 2007, so short-term shocks are invisible.</li>
-            <li><strong>Historical window.</strong> The series predates recent shifts in global health and income and should not be extrapolated to the present.</li>
-            <li><strong>Coarse continent grouping.</strong> Each continent blends very different national trajectories.</li>
-            <li><strong>Small-sample subsets.</strong> A narrow selection can leave few observations. The live n and confidence interval show that instability.</li>
+            <li><strong>Cause and effect.</strong> The link cannot tell us what caused it. Health may affect income, and other factors can affect both.</li>
+            <li><strong>National averages.</strong> These figures can hide inequalities within a country.</li>
+            <li><strong>Gaps between measurements.</strong> The records cover 1952 to 2007 in five-year steps. They can miss changes in between.</li>
+            <li><strong>Older records.</strong> Health and incomes have changed since then. We cannot assume the same pattern holds today.</li>
+            <li><strong>Differences within continents.</strong> Countries on the same continent can change in very different ways.</li>
+            <li><strong>Small samples.</strong> Oceania has too few countries to tell how precise its trend is. For one year, it has only two records, so we leave out the line too. If you try enough filters, some results may look meaningful just by chance.</li>
           </ul>
         </div>
+      </div>
+    </section>
+    <section class="section wrap" id="technical" aria-labelledby="technical-title">
+      <div class="split">
+        <div>
+          <h2 id="technical-title" class="h2">Technical details</h2>
+          <p class="prose">Before plotting, the browser checks the full regression against Python’s saved results in <code>data/findings.json</code> and refits the selected rows. In-sample R² compares log GDP with untransformed GDP. The continent bars show 95% t intervals. For Oceania alone, we omit the slope interval and p-value.</p>
+          <div class="code" aria-label="Regression formula">lifeExp = beta0 + beta1 * log10(gdpPercap) + error</div>
+          <div class="readout-row">Full sample, two-sided test of slope against zero, <span id="stat-p">...</span>. Filtered slope, two-sided test against zero, p <span id="live-p">...</span></div>
+          <div class="readout-row" id="anova-readout">One-way ANOVA on selected country averages, F <span id="anova-f">...</span>, p <span id="anova-p">...</span></div>
+        </div>
+        <ol class="steps">
+          <li><div><b>Model</b><p>Ordinary least squares fits life expectancy to the base-10 logarithm of GDP per person. The slope measures the difference in fitted years of life for a tenfold difference in GDP per person.</p></div></li>
+          <li><div><b>Uncertainty</b><p>We cluster standard errors by country. The slope interval and two-sided test use one fewer degree of freedom than the number of countries. They assume countries are independent.</p></div></li>
+          <li><div><b>Continent comparison</b><p>One-way ANOVA compares country averages. Its p-value assumes independent countries, normally distributed values within continents and equal variances. We have not verified these assumptions.</p></div></li>
+          <li><div><b>Dataset provenance</b><p id="methodology-dataset">Loading dataset provenance...</p></div></li>
+        </ol>
       </div>
     </section>
   </main>

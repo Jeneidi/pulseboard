@@ -15,8 +15,8 @@ This script:
   1. Verifies the raw CSV checksum (fails loudly if the source has drifted).
   2. Cleans/types the data and writes data/gapminder.json for the front-end.
   3. Fits OLS of lifeExp ~ log10(gdpPercap) (headline finding) and reports
-     slope, 95% CI, p-value, R^2, n.
-  4. Runs a one-way ANOVA of lifeExp across continents (secondary finding)
+     country-clustered uncertainty and a same-row raw GDP comparison.
+  4. Runs a one-way ANOVA of country means across continents (secondary finding)
      plus per-continent mean lifeExp with 95% CIs (t-distribution).
   5. Writes every computed number to data/findings.json. The dashboard reads
      ONLY this file for its headline stats -- nothing is hand-typed into the
@@ -65,11 +65,11 @@ def verify_checksum(path: str, expected: str) -> None:
     print(f"[ok] checksum verified for {os.path.basename(path)}: {actual}")
 
 
-def ols_with_ci(x: np.ndarray, y: np.ndarray):
+def ols_with_ci(x: np.ndarray, y: np.ndarray, countries: np.ndarray):
     """OLS of y on x (single predictor + intercept) via statsmodels.
     Returns dict with slope, intercept, 95% CI for slope, p-value, R^2, n."""
     X = sm.add_constant(x)
-    model = sm.OLS(y, X).fit()
+    model = sm.OLS(y, X).fit(cov_type="cluster", cov_kwds={"groups": countries}, use_t=True)
     slope = float(model.params[1])
     intercept = float(model.params[0])
     ci_lo, ci_hi = model.conf_int(alpha=0.05)[1]
@@ -92,21 +92,19 @@ def ols_with_ci(x: np.ndarray, y: np.ndarray):
 def mean_ci95(values: np.ndarray):
     n = len(values)
     mean = float(np.mean(values))
-    sem = stats.sem(values)
-    if n > 1 and sem > 0:
-        h = sem * stats.t.ppf(0.975, n - 1)
-    else:
-        h = 0.0
+    if n < 2:
+        raise ValueError("A confidence interval needs at least two countries")
+    h = stats.sem(values) * stats.t.ppf(0.975, n - 1)
     return {
         "mean": mean,
         "ci95_low": mean - float(h),
         "ci95_high": mean + float(h),
         "n": int(n),
-        "std": float(np.std(values, ddof=1)) if n > 1 else 0.0,
+        "std": float(np.std(values, ddof=1)),
     }
 
 
-def main():
+def build():
     print("=== PulseBoard analysis ===")
     verify_checksum(RAW_CSV, EXPECTED_SHA256)
 
@@ -127,18 +125,17 @@ def main():
           f"{df['continent'].nunique()} continents, "
           f"years {df['year'].min()}-{df['year'].max()}")
 
-    # --- write compact dataset for the front-end ---
+    # --- compact dataset for the front-end ---
     records = df[["country", "continent", "year", "pop", "lifeExp", "gdpPercap"]].to_dict(
         orient="records"
     )
-    with open(OUT_DATA, "w") as f:
-        json.dump(records, f, separators=(",", ":"))
-    print(f"[ok] wrote {OUT_DATA} ({os.path.getsize(OUT_DATA)} bytes, {len(records)} records)")
-
     # --- headline finding: OLS lifeExp ~ log10(gdpPercap), full dataset ---
     log_gdp = np.log10(df["gdpPercap"].values)
     life = df["lifeExp"].values
-    headline_full = ols_with_ci(log_gdp, life)
+    countries = df["country"].values
+    headline_full = ols_with_ci(log_gdp, life, countries)
+    raw_gdp = ols_with_ci(df["gdpPercap"].values, life, countries)
+    print(f"[ok] raw GDP OLS: R2={raw_gdp['r_squared']:.4f} n={raw_gdp['n']}")
     print(
         f"[ok] headline OLS (full data): slope={headline_full['slope']:.4f} "
         f"95% CI [{headline_full['ci95_low']:.4f}, {headline_full['ci95_high']:.4f}] "
@@ -150,7 +147,9 @@ def main():
     # separately -- not the headline, but adds rigor.
     year_c = (df["year"] - df["year"].mean()).values
     X_multi = sm.add_constant(np.column_stack([log_gdp, year_c]))
-    model_multi = sm.OLS(life, X_multi).fit()
+    model_multi = sm.OLS(life, X_multi).fit(
+        cov_type="cluster", cov_kwds={"groups": countries}, use_t=True
+    )
     headline_controlled = {
         "slope_loggdp": float(model_multi.params[1]),
         "ci95_low_loggdp": float(model_multi.conf_int(alpha=0.05)[1][0]),
@@ -166,9 +165,10 @@ def main():
         f"p={headline_controlled['p_value_loggdp']:.3e} R2={headline_controlled['r_squared']:.4f}"
     )
 
-    # --- secondary finding: one-way ANOVA of lifeExp across continents ---
+    # --- secondary finding: one-way ANOVA of country means across continents ---
     continents = sorted(df["continent"].unique().tolist())
-    groups = [df.loc[df["continent"] == c, "lifeExp"].values for c in continents]
+    country_means = df.groupby(["continent", "country"])["lifeExp"].mean()
+    groups = [country_means.loc[c].values for c in continents]
     f_stat, anova_p = stats.f_oneway(*groups)
     print(f"[ok] one-way ANOVA across continents: F={f_stat:.4f} p={anova_p:.3e}")
 
@@ -216,6 +216,11 @@ def main():
             "license_note": "Gapminder Foundation data, redistributed via plotly/datasets (public, no auth, no PII).",
         },
         "meta": meta,
+        "regression_inference": "Country-clustered standard errors with small-sample correction and t tests on G - 1 degrees of freedom, where G counts countries.",
+        "raw_gdp": {
+            "model": "lifeExp ~ const + slope * gdpPercap",
+            **raw_gdp,
+        },
         "headline": {
             "model": "lifeExp ~ const + slope * log10(gdpPercap)",
             "description": "OLS regression of life expectancy on log10(GDP per capita), full dataset, all years and continents pooled.",
@@ -226,8 +231,9 @@ def main():
             "description": "Robustness check: same regression controlling for year.",
             **headline_controlled,
         },
+        "continent_unit": "Each country contributes its mean life expectancy across years to the continent summaries, ANOVA and Welch tests.",
         "anova": {
-            "model": "one-way ANOVA: lifeExp ~ continent",
+            "model": "one-way ANOVA: country mean lifeExp ~ continent",
             "f_stat": float(f_stat),
             "p_value": float(anova_p),
             "groups": continents,
@@ -236,8 +242,19 @@ def main():
         "pairwise_ttests": pairwise,
     }
 
+    return records, findings
+
+
+def main():
+    records, findings = build()
+    # Reject non-finite output before replacing either published file.
+    data_json = json.dumps(records, separators=(",", ":"), allow_nan=False)
+    findings_json = json.dumps(findings, indent=2, allow_nan=False)
+    with open(OUT_DATA, "w") as f:
+        f.write(data_json)
+    print(f"[ok] wrote {OUT_DATA} ({len(records)} records)")
     with open(OUT_FINDINGS, "w") as f:
-        json.dump(findings, f, indent=2)
+        f.write(findings_json)
     print(f"[ok] wrote {OUT_FINDINGS}")
     print("=== analysis complete ===")
 
